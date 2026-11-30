@@ -1,5 +1,10 @@
 # Changelog
 
+## 0.17.1
+
+- Sent stays 2 seconds instead of 3: about a second and a half still, then its 0.24 s way out. Typing still ends it sooner.
+- A ready reply sits on a darker blue instead of gray: the Translating… blue settles a step darker once Claude is done, so the English box keeps its color from writing to ready and stands apart from the Spanish box.
+
 ## 0.17.0
 
 - A new Sent. While a message goes to Teams, "Sending…" turns a ring, the family's new mark (design system 0.17.0). Once the message shows in the chat, the same ring stops where it is and closes into a check, and the tag says "Sent to <chat>"; the time moves to its title. What went stays in the green box, dimmed. To and Send fade and step aside, so nothing looks as if it could go again, and the Spanish fades before it empties. After 3 seconds the tag, the green and the English leave together in 0.24 s, the English rising 6 px toward the chat, and To and Send fade back. Typing in the Spanish while it says Sent starts that way out at once (never before 0.3 s), and what you type stays. With Reduce Motion the ring is whole and still and the check appears whole; only the fades remain.

@@ -102,12 +102,12 @@
   [data-stream="on"] .en-out { display: none; }
   [data-stream="on"] .busy { display: none; }
 
-  /* The English side takes the family's tinted surfaces, as its cards do: deep blue working, crimson error, dark
-     green done. Orange (read first) keeps a mix, since the family has no orange surface. Gray words on a tint
+  /* The English side takes the family's tinted surfaces, as its cards do: deep blue working, a darker blue ready,
+     crimson error, dark green done. Orange (read first) keeps a mix, since the family has no orange surface. Gray words on a tint
      take the tinted gray, as on the cards. */
   [data-state="translating"] .f.en, [data-state="starting"] .f.en, [data-state="sending"] .f.en, [data-state="adjusting"] .f.en { background: var(--color-tint-working); }
   [data-state="draft"] .f.en, [data-state="question"] .f.en { background: color-mix(in srgb, var(--color-warning) 22%, transparent); }
-  :is([data-state="translating"], [data-state="starting"], [data-state="sending"], [data-state="adjusting"], [data-state="error"], [data-state="stale"], [data-state="written"], [data-state="sent"], [data-state="leave"]) .f.en { --color-text-secondary: var(--color-text-tinted); }
+  :is([data-state="translating"], [data-state="starting"], [data-state="ready"], [data-state="sending"], [data-state="adjusting"], [data-state="error"], [data-state="stale"], [data-state="written"], [data-state="sent"], [data-state="leave"]) .f.en { --color-text-secondary: var(--color-text-tinted); }
   /* The notice has no fill, as a card's tag: its mark and words in their color, right on the surface. */
   #status.tag { background: none; padding: 0; }
   /* A done tag has a check in a circle, an error tag the warning triangle; the rest keep the family's dots. */
@@ -140,8 +140,10 @@
   @media (prefers-reduced-motion: reduce) { [data-fading="yes"] .en-sent { transform: none; } }
   body { --fade-out: 240ms; }
   [data-state="error"] .f.en, [data-state="stale"] .f.en, [data-state="written"] .f.en { background: var(--color-tint-error); }
-  [data-state="ready"] .f.en { background: var(--obsidian-veil-selected); }
-  [data-state="ready"] .f.en:focus-within { background: var(--color-overlay-pressed); }
+  /* Ready: the working blue settles a step darker once Claude is done (65 % over the window's black), a little
+     lighter while you edit the English. */
+  [data-state="ready"] .f.en { background: color-mix(in oklab, var(--color-tint-working) 65%, var(--color-background-body)); }
+  [data-state="ready"] .f.en:focus-within { background: color-mix(in oklab, var(--color-tint-working) 75%, var(--color-background-body)); }
 
   .preview { color: var(--color-text-secondary); white-space: nowrap; }
   /* The chat's name gives way first, so a notice beside it stays whole. */
@@ -396,7 +398,7 @@ const $ = id => document.getElementById(id);
 const box = $("strip"), esIn = $("es"), enOut = $("en"), adjIn = $("adjIn"), menu = $("menu"), moreBtn = $("more");
 const sleep = ms => new Promise(r => setTimeout(r, ms));
 const ic = n => DesignIcons.svg(n);
-const FADE_MS = 3000, FADE_OUT_MS = 240, TYPE_AFTER_MS = 300, ES_FADE_MS = 160;   // how long "Sent" stays in the footer, the last part fading out (--fade-out)
+const FADE_MS = 2000, FADE_OUT_MS = 240, TYPE_AFTER_MS = 300, ES_FADE_MS = 160;   // how long "Sent" stays in the footer, the last part fading out (--fade-out)
 
 // The design system has no mic yet: drawn on its 24 px grid and stroke, to add to mac-app-design before it is vendored.
 const MIC = `<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0"/><path d="M12 17.5V21"/></svg>`;
@@ -900,7 +902,7 @@ function onSent(m) {
   clearTimeout(sendWatch);
   commit(SS.sendDone(st, m, SS.clock(new Date())));
   paint();
-  // "Sent" stays 3 seconds, its last 0.24 s on the way out, then the strip is empty again.
+  // "Sent" stays 2 seconds, its last 0.24 s on the way out, then the strip is empty again.
   if (st.phase === "sent" || st.phase === "leave") {
     esIn.focus();
     sentAt = performance.now();

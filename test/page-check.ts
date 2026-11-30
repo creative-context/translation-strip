@@ -1263,7 +1263,7 @@ async function sendFlow(how: "click" | "key", query = "") {
   eq(s[0].mode, "send", "mode");
   return t;
 }
-check("Send", "Send button, mode send: Sending… turns the ring; once the message shows in the chat the same ring lands as a check and the tag says 'Sent to <chat>' (the time in its title), what went stays dimmed in the English box, To and Send step aside, the Spanish fades and empties; after 3 s it all leaves, the English rising 6 px, and To and Send fade back", async () => {
+check("Send", "Send button, mode send: Sending… turns the ring; once the message shows in the chat the same ring lands as a check and the tag says 'Sent to <chat>' (the time in its title), what went stays dimmed in the English box, To and Send step aside, the Spanish fades and empties; after 2 s it all leaves, the English rising 6 px, and To and Send fade back", async () => {
   const t = await open();
   await translateFlow(t);
   const english = await val(t.p, "en");
@@ -1306,7 +1306,7 @@ check("Send", "Send button, mode send: Sending… turns the ring; once the messa
   const rise = await t.p.evaluate(() => new DOMMatrix(getComputedStyle(document.getElementById("sentText")!).transform).f);
   ok(rise < -1 && rise >= -6, `it rises, up to 6 px (at ${rise} px)`);
   await waitState(t.p, "idle", 3000);
-  eq(await tagText(t.p), "", "the tag is gone after 3 s");
+  eq(await tagText(t.p), "", "the tag is gone after 2 s");
   ok(await t.p.evaluate(() => !document.getElementById("strip")!.dataset.fading), "the fade is over");
   const back = await t.p.evaluate(() => { const s = getComputedStyle(document.getElementById("send")!); return { vis: s.visibility, op: parseFloat(s.opacity) }; });
   eq(back.vis, "visible", "Send is back");
@@ -2158,6 +2158,28 @@ check("Design", "an error notice gives the English box the red surface, the same
   await settle(t3.p, 500);
   eq(await state(t3.p), "ready", "state for a gray notice");
 });
+check("Design", "a ready reply sits on the working blue a step darker: blue, darker than while it writes, apart from the Spanish box, a little lighter while you edit it, with its words at 4.5:1", async () => {
+  const t = await open();
+  const rgb = () => t.p.evaluate(() => {
+    const cx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+    const px = (c: string) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); return [...cx.getImageData(0, 0, 1, 1).data]; };
+    const d = document.createElement("i"); d.style.color = "var(--color-tint-working)"; document.body.append(d); const work = getComputedStyle(d).color; d.remove();
+    return { en: px(getComputedStyle(document.querySelector(".f.en")!).backgroundColor), es: px(getComputedStyle(document.querySelector(".f.es")!).backgroundColor), work: px(work) };
+  });
+  await translateFlow(t);
+  await settle(t.p, 300);   // past the boxes' 240 ms color change
+  const r = await rgb();
+  ok(r.en[3] === 255 && r.en[2] > r.en[0] + 20, `the ready box is a solid blue (${r.en})`);
+  ok(r.en[2] < r.work[2] - 10, `darker than the working blue (${r.en} against ${r.work})`);
+  ok(r.en.join() !== r.es.join(), "apart from the Spanish box");
+  const c = await contrastOf(t.p, "#to");
+  ok(c >= 4.5, `To's words on it at ${c.toFixed(2)}:1`);
+  await t.p.click("#en");
+  await settle(t.p, 300);
+  const f = await rgb();
+  ok(f.en[2] > r.en[2], `a little lighter while you edit the English (${f.en})`);
+  return `contrast ${c.toFixed(2)}:1`;
+});
 check("Design", "the caret is the accent, and the ready English box takes a focus tone like the Spanish box", async () => {
   const t = await open();
   const accent = await t.p.evaluate(() => { const d = document.createElement("i"); d.style.color = "var(--color-text-accent)"; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; });
@@ -2616,7 +2638,9 @@ check("This Mac", "a Claude error in the server's state doesn't keep Translate o
 // ===================================================================================== six quick fixes (0.10.0)
 // Text against what's behind it, every surface composited down to the page: the contrast ratio of `sel`.
 const contrastOf = (p: any, sel: string, placeholder = false) => p.evaluate(([sel, ph]: [string, boolean]) => {
-  const rgba = (c: string) => { const m = c.match(/[\d.]+/g)!.map(Number); return { r: m[0], g: m[1], b: m[2], a: m.length > 3 ? m[3] : 1 }; };
+  // Any CSS color (rgb, oklab from a color-mix, …) as sRGB 0–255 and alpha, through a 1×1 canvas.
+  const cx = document.createElement("canvas").getContext("2d", { willReadFrequently: true })!;
+  const rgba = (c: string) => { cx.clearRect(0, 0, 1, 1); cx.fillStyle = "#000"; cx.fillStyle = c; cx.fillRect(0, 0, 1, 1); const d = cx.getImageData(0, 0, 1, 1).data; return { r: d[0], g: d[1], b: d[2], a: d[3] / 255 }; };
   const el = document.querySelector(sel) as HTMLElement;
   const layers: any[] = [];
   for (let e: HTMLElement | null = el; e; e = e.parentElement) { const c = rgba(getComputedStyle(e).backgroundColor); if (c.a > 0) layers.push(c); }
