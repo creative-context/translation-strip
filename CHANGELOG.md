@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.17.2
+
+- Put in Teams no longer turns the reply's box green: "Left in Teams, not sent" shows in gray on a flat box, so a message left in Teams' box never looks sent.
+
 ## 0.17.1
 
 - Sent stays 2 seconds instead of 3: about a second and a half still, then its 0.24 s way out. Typing still ends it sooner.

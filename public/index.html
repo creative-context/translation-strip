@@ -107,13 +107,14 @@
      take the tinted gray, as on the cards. */
   [data-state="translating"] .f.en, [data-state="starting"] .f.en, [data-state="sending"] .f.en, [data-state="adjusting"] .f.en { background: var(--color-tint-working); }
   [data-state="draft"] .f.en, [data-state="question"] .f.en { background: color-mix(in srgb, var(--color-warning) 22%, transparent); }
-  :is([data-state="translating"], [data-state="starting"], [data-state="ready"], [data-state="sending"], [data-state="adjusting"], [data-state="error"], [data-state="stale"], [data-state="written"], [data-state="sent"], [data-state="leave"]) .f.en { --color-text-secondary: var(--color-text-tinted); }
+  :is([data-state="translating"], [data-state="starting"], [data-state="ready"], [data-state="sending"], [data-state="adjusting"], [data-state="error"], [data-state="stale"], [data-state="written"], [data-state="sent"]) .f.en { --color-text-secondary: var(--color-text-tinted); }
   /* The notice has no fill, as a card's tag: its mark and words in their color, right on the surface. */
   #status.tag { background: none; padding: 0; }
   /* A done tag has a check in a circle, an error tag the warning triangle; the rest keep the family's dots. */
   .status .ico { display: inline-flex; flex: none; }
   .status .ico svg.i { width: 14px; height: 14px; stroke-width: 1.6px; }   /* the banners' size, a firmer line: legible in a 20 px tag */
-  [data-state="sent"] .f.en, [data-state="leave"] .f.en { background: var(--color-tint-done); }
+  [data-state="sent"] .f.en { background: var(--color-tint-done); }
+  /* Left in Teams isn't sent: no green, the box stays flat and the tag gray, so it never reads as a send. */
   /* The tag's words and mark change color with its state, as the box does. */
   #status { transition: color 240ms var(--ease-standard); }
   /* Sent: what went stays in the box, dimmed, under "Sent to <chat>"; To and Send step aside (a fade, then

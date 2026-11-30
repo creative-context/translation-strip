@@ -1353,7 +1353,7 @@ check("Send", "⌘⏎ sends the same way", async () => {
   eq(await val(t.p, "en"), "", "the English box empties");
   ok(await vis(t.p, "#sentText"), "what went shows dimmed");
 });
-check("Send", "Put in Teams mode: the button says so, mode leave, 'Left in Teams, not sent'", async () => {
+check("Send", "Put in Teams mode: the button says so, mode leave, 'Left in Teams, not sent' in gray on a flat box, never the green of a send", async () => {
   await setMode("leave");
   try {
     const t = await open();
@@ -1367,6 +1367,10 @@ check("Send", "Put in Teams mode: the button says so, mode leave, 'Left in Teams
     eq((await sends(t))[0].mode, "leave", "mode");
     await waitState(t.p, "leave");
     eq(await tagText(t.p), "Left in Teams, not sent", "footer tag");
+    await settle(t.p, 300);   // past the boxes' 240 ms color change
+    const look = await t.p.evaluate(() => ({ bg: getComputedStyle(document.querySelector(".f.en")!).backgroundColor, kind: document.getElementById("status")!.className }));
+    eq(look.bg, "rgba(0, 0, 0, 0)", "no green: nothing was sent, the box stays flat");
+    ok(!look.kind.includes("s-done"), `the tag isn't a done tag (${look.kind})`);
     eq(await val(t.p, "en"), "", "the English box empties");
     eq(await val(t.p, "es"), "", "Spanish box");
   } finally { await resetSettings(); }
