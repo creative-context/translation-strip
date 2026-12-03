@@ -657,6 +657,19 @@ check("Adjust", "Adjust button opens the note row with focus", async () => {
   eq(await t.p.locator("#chip").innerText(), "Shorter", "chip label");
   ok(!(await vis(t.p, "#tagrow")), "tag row should give way to the note row");
 });
+check("Adjust", "the note row sits 8 px above Send's row and 4 px under the English", async () => {
+  const t = await open();
+  await translateFlow(t);
+  await t.p.click("#adjustBtn");
+  const g = await t.p.evaluate(() => {
+    const r = (s: string) => document.querySelector(s)!.getBoundingClientRect();
+    const row = r(".adjust-row"), foot = r(".f.en .foot"), wrap = r(".f.en .en-wrap"), send = r("#send"), chip = r("#chip");
+    return { below: Math.round(foot.top - row.bottom), above: Math.round(row.top - wrap.bottom), chipToSend: Math.round(send.top - chip.bottom) };
+  });
+  eq(g.below, 8, "gap from the note row to Send's row");
+  eq(g.above, 4, "gap from the English to the note row");
+  ok(g.chipToSend >= 8, `Shorter stays at least 8 px above Send (${g.chipToSend})`);
+});
 check("Adjust", "⌘K opens it", async () => {
   const t = await open();
   await translateFlow(t);
@@ -1538,6 +1551,29 @@ check("Send reasons", "no-paste marks the English as a possible leftover: Teams 
   ok(await t.p.evaluate(() => (st as any).leftover !== null && (st as any).leftover === (st as any).lastText), "the English should be marked as a possible leftover after no-paste");
 });
 
+// ===================================================================================== HTML and scripts as text
+// Markup in every place the page shows words: the Spanish, the English, the chat's name, its author and
+// last message, what went and a question. None of it may run or become an element: it shows as typed.
+const BAD = `<img src=x onerror="window.__x=1"><script>window.__x=2</script><b id="bad-bold">b</b>`;
+const markup = (p: any) => p.evaluate(() => JSON.stringify({ ran: (window as any).__x ?? null, els: document.querySelectorAll("#strip img, #strip script, #bad-bold").length }));
+const CLEAN = JSON.stringify({ ran: null, els: 0 });
+check("Safety", "HTML and scripts in the boxes and in Teams' chat stay text: nothing runs, no element appears, the chat's name shows as typed", async () => {
+  const t = await open();
+  await t.p.evaluate((bad: string) => (window as any).strip.teams({ open: true, chat: bad, from: bad, last: bad, draft: false, shape: "ok" }), BAD);
+  eq(await t.p.locator("#chat").textContent(), BAD, "the chat's name, as typed");
+  await translateFlow(t, "revisa esto " + BAD);
+  await t.p.fill("#en", "Check this " + BAD);
+  await t.p.click("#send");
+  await waitState(t.p, "sent");
+  has(await t.p.locator("#sentText").textContent(), BAD, "what went, as typed");
+  eq(await markup(t.p), CLEAN, "after a send");
+  const q = await open();
+  await q.p.fill("#es", "UNCLEAR " + BAD);
+  await q.p.press("#es", "Enter");
+  await waitState(q.p, "question");
+  eq(await markup(q.p), CLEAN, "after a question");
+});
+
 // ===================================================================================== Teams
 check("Teams", "Teams closed: tag, Open Teams, no chat name", async () => {
   const t = await open("teams=closed");
@@ -2094,7 +2130,7 @@ const boxes = (p: any) => p.evaluate(() => {
   const cs = getComputedStyle(document.getElementById("es")!);
   return { es: h("es"), en: h("en"), lh: cs.lineHeight, font: cs.fontSize };
 });
-check("Design", "both text boxes show four whole 20 px lines (80 px); the English shows 50 with Adjust open", async () => {
+check("Design", "both text boxes show four whole 20 px lines (80 px); the English shows 46 with Adjust open (8 px above Send, 0.17.3)", async () => {
   const t = await open();
   let b = await boxes(t.p);
   eq(b.es, 80, "Spanish box (idle)"); eq(b.en, 80, "English box (idle)"); eq(b.lh, "20px", "line height"); eq(b.font, "14px", "font size");
@@ -2103,7 +2139,7 @@ check("Design", "both text boxes show four whole 20 px lines (80 px); the Englis
   eq(b.es, 80, "Spanish box (ready)"); eq(b.en, 80, "English box (ready)");
   await t.p.keyboard.press("Meta+k");
   b = await boxes(t.p);
-  eq(b.es, 80, "Spanish box (adjust open)"); eq(b.en, 50, "English box (adjust open)");
+  eq(b.es, 80, "Spanish box (adjust open)"); eq(b.en, 46, "English box (adjust open)");
   await t.p.keyboard.press("Escape");
   await t.p.fill("#en", Array.from({ length: 4 }, (_, i) => `Line ${i + 1}`).join("\n"));
   const lines = await t.p.evaluate(() => { const e = document.getElementById("en") as HTMLTextAreaElement; return { sh: e.scrollHeight, ch: e.clientHeight }; });

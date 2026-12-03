@@ -83,7 +83,9 @@
 
   /* The adjust line: a note on the translation, in Spanish or English. */
   .adjust-row { display: none; align-items: center; gap: 8px; margin: 0 -4px; }
-  [data-adjust="open"] .adjust-row { display: flex; }
+  /* 8 px down to Send's row, as the boxes' padding and the gap between them; 4 up to the English, whose line
+     spacing already leaves air. */
+  [data-adjust="open"] .adjust-row { display: flex; margin-bottom: 4px; }
   .adjust-row .field { flex: 1; background: var(--color-overlay-pressed); font-size: var(--csm-text-body); }
   .adjust-row .field:focus { background: var(--color-overlay-pressed); }
   .actions { display: inline-flex; gap: 8px; flex: none; }

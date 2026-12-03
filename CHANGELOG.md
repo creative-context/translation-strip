@@ -1,5 +1,17 @@
 # Changelog
 
+## 0.17.5
+
+- An order in your text stays in the message: "dile que…" comes out as "Tell them…", where it used to come out as only what to pass on. Nothing written in your text or in the chat's last message can change what the translator does, and someone your words don't name stays "them".
+
+## 0.17.4
+
+- A message that stops short, with no final period or a word left hanging, is translated as you left it instead of getting a question back; the strip asks only when your text could mean two different messages.
+
+## 0.17.3
+
+- With Adjust open, the note's row sits 8 px above Send's row instead of 4, the same air as the boxes' padding, so Shorter no longer crowds Send.
+
 ## 0.17.2
 
 - Put in Teams no longer turns the reply's box green: "Left in Teams, not sent" shows in gray on a flat box, so a message left in Teams' box never looks sent.
